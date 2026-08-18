@@ -1,0 +1,573 @@
+@import "tailwindcss";
+
+/* next-themes toggles the `dark` class on <html>; wire it into Tailwind v4. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ------------------------------------------------------------------ */
+/*  Design tokens                                                      */
+/* ------------------------------------------------------------------ */
+
+:root {
+  /* ================================================================
+     LIGHT THEME - a refined technical canvas, not an inverted dark.
+     Designed as its own token system (see the material + ambient
+     blocks below). Tonal ladder: background → muted → surface → card.
+     ================================================================ */
+  --background: #f6f7f9; /* cool off-white page, never pure #fff */
+  --foreground: #0c111b; /* near-black slate, not pure black */
+  --card: #ffffff;
+  --card-foreground: #0c111b;
+  --muted: #eceef2; /* muted surface, a touch cooler/darker than bg */
+  --muted-foreground: #58616f; /* readable medium slate-gray */
+  --border: rgba(15, 23, 42, 0.11); /* subtle, visible neutral hairline */
+  --ring: var(--accent-blue);
+
+  /* ----------------------------------------------------------------
+     Bespoke accent spectrum - a cool cyan → blue → violet ramp.
+     Deliberately desaturated + luminous (Linear/Stripe/Raycast feel),
+     used almost entirely through low-opacity glows & radial gradients
+     rather than flat saturated fills. The blue is deepened in light
+     so it reads on white (dark pins it back to #60a5fa below).
+     ---------------------------------------------------------------- */
+  --accent-cyan: #22d3ee;
+  --accent-blue: #2f6fed;
+  --accent-indigo: #7c8bfb; /* mid-stop bridging blue → violet */
+  --accent-purple: #8b5cf6;
+
+  /* Single brand accent (rings, carets, active dots). */
+  --accent: var(--accent-blue);
+  --accent-from: var(--accent-cyan);
+  --accent-to: var(--accent-purple);
+
+  /* Glow strengths - scaled down in light mode so nothing shouts. */
+  --glow-strength: 0.12;
+  --glow-strength-strong: 0.22;
+
+  --radius: 0.85rem;
+
+  /* ---- Material (light): solid surfaces, soft neutral shadows ---- */
+  --surface-fill: #ffffff;
+  --surface-shadow: 0 1px 2px rgba(15, 23, 42, 0.04),
+    0 12px 30px -16px rgba(15, 23, 42, 0.12);
+  --surface-hover-border: rgba(15, 23, 42, 0.2);
+  --glass-fill: color-mix(in oklab, #ffffff 72%, transparent);
+  --glass-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.7),
+    0 10px 34px -18px rgba(15, 23, 42, 0.16);
+  --glow-shadow: 0 1px 2px rgba(15, 23, 42, 0.05),
+    0 22px 46px -26px rgba(15, 23, 42, 0.14);
+  --glow-soft-shadow: 0 16px 38px -22px rgba(15, 23, 42, 0.12);
+  --edge-highlight: rgba(255, 255, 255, 0); /* no inner light on white */
+  --field-bg: #ffffff;
+  --tilt-glare: color-mix(in oklab, var(--accent-blue) 9%, transparent);
+
+  /* Primary "key" button - dark on light, light text. */
+  --key-bg: linear-gradient(180deg, #1b2230 0%, #0c111b 100%);
+  --key-fg: #ffffff;
+  --key-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12),
+    0 1px 2px rgba(15, 23, 42, 0.3), 0 12px 28px -12px rgba(15, 23, 42, 0.45);
+  --key-shadow-hover: inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    0 2px 4px rgba(15, 23, 42, 0.32), 0 20px 44px -14px rgba(15, 23, 42, 0.55);
+
+  /* ---- Ambient (light): faint neutral texture, a whisper of cool ---- */
+  --grid-color: rgba(15, 23, 42, 0.045);
+  --spotlight-color: color-mix(in oklab, var(--accent-blue) 5%, transparent);
+  --aurora-core: rgba(15, 23, 42, 0.015);
+  --aurora-tint-1: color-mix(in oklab, var(--accent-cyan) 6%, transparent);
+  --aurora-tint-2: color-mix(in oklab, var(--accent-purple) 5%, transparent);
+  --aurora-core-2: rgba(15, 23, 42, 0.01);
+  --bloom-color: color-mix(in oklab, var(--accent-blue) 6%, transparent);
+  --blob-color: color-mix(in oklab, var(--accent-blue) 5%, transparent);
+  --ambient-key: color-mix(in oklab, var(--accent-blue) 5%, transparent);
+  --cursor-glow: color-mix(in oklab, var(--accent-blue) 8%, transparent);
+}
+
+.dark {
+  --background: #050505;
+  --foreground: #f5f5f5;
+  --card: #0e0e0e;
+  --card-foreground: #f5f5f5;
+  --muted: #141414;
+  --muted-foreground: #a1a1aa;
+  --border: rgba(255, 255, 255, 0.08);
+  --ring: #60a5fa;
+
+  /* Pin the accent so light-mode's deepened blue never leaks into dark. */
+  --accent-blue: #60a5fa;
+
+  /* Glows read stronger against true black. */
+  --glow-strength: 0.2;
+  --glow-strength-strong: 0.38;
+
+  /* ---- Material (dark): translucent surfaces, deep cinematic shadows.
+     These reproduce the original hardcoded utility values exactly. ---- */
+  --surface-fill: color-mix(in oklab, var(--card) 45%, transparent);
+  --surface-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+    0 1px 2px rgba(0, 0, 0, 0.3), 0 28px 70px -40px rgba(0, 0, 0, 0.8);
+  --surface-hover-border: rgba(255, 255, 255, 0.15);
+  --glass-fill: color-mix(in oklab, var(--card) 60%, transparent);
+  --glass-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 24px 60px -32px rgba(0, 0, 0, 0.7);
+  --glow-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 30px 60px -32px rgba(0, 0, 0, 0.85);
+  --glow-soft-shadow: 0 20px 50px -30px rgba(0, 0, 0, 0.75);
+  --edge-highlight: rgba(255, 255, 255, 0.1);
+  --field-bg: rgba(255, 255, 255, 0.02);
+  --tilt-glare: rgba(255, 255, 255, 0.12);
+
+  --key-bg: linear-gradient(180deg, #ffffff 0%, #e8e8ec 100%);
+  --key-fg: #09090b;
+  --key-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.25),
+    0 12px 30px -12px rgba(0, 0, 0, 0.55);
+  --key-shadow-hover: inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.28),
+    0 20px 46px -14px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.06);
+
+  /* ---- Ambient (dark): white light pools against true black. ---- */
+  --grid-color: color-mix(in oklab, var(--foreground) 4%, transparent);
+  --spotlight-color: rgba(255, 255, 255, 0.14);
+  --aurora-core: rgba(255, 255, 255, 0.12);
+  --aurora-tint-1: color-mix(in oklab, var(--accent-cyan) 9%, transparent);
+  --aurora-tint-2: color-mix(in oklab, var(--accent-purple) 8%, transparent);
+  --aurora-core-2: rgba(255, 255, 255, 0.05);
+  --bloom-color: rgba(255, 255, 255, 0.08);
+  --blob-color: rgba(255, 255, 255, 0.06);
+  --ambient-key: rgba(255, 255, 255, 0.1);
+  --cursor-glow: rgba(255, 255, 255, 0.05);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Tailwind theme mapping                                             */
+/* ------------------------------------------------------------------ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+
+  --color-accent: var(--accent);
+  --color-accent-cyan: var(--accent-cyan);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-indigo: var(--accent-indigo);
+  --color-accent-purple: var(--accent-purple);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.35rem);
+
+  /* Animation keyframes exposed as Tailwind utilities */
+  --animate-aurora: aurora 18s ease-in-out infinite alternate;
+  --animate-blob: blob 22s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-marquee-reverse: marquee-reverse 40s linear infinite;
+  --animate-shimmer: shimmer 2.5s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-spin-slow: spin 14s linear infinite;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Base                                                               */
+/* ------------------------------------------------------------------ */
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--accent-purple) 35%, transparent);
+    color: var(--foreground);
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
+    background-clip: content-box;
+  }
+
+  /* Respect reduced-motion for accessibility */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Utilities                                                          */
+/* ------------------------------------------------------------------ */
+
+@layer utilities {
+  /* Metallic text - a top-lit white → dimmed-white vertical sheen, like
+     light catching a machined surface. No hue: reads as lit, not painted. */
+  .text-gradient {
+    background-image: linear-gradient(
+      180deg,
+      var(--foreground) 0%,
+      color-mix(in oklab, var(--foreground) 62%, transparent) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Tiny accent point - a small lit dot (status marks, list bullets).
+     The ONE place raw hue is allowed, at small size where it draws the eye. */
+  .bg-gradient-accent {
+    background-color: var(--accent-blue);
+    background-image: radial-gradient(
+      120% 120% at 30% 20%,
+      color-mix(in oklab, var(--accent-cyan) 85%, transparent),
+      var(--accent-blue) 55%,
+      color-mix(in oklab, var(--accent-purple) 85%, transparent)
+    );
+  }
+
+  /* Frosted glass - navbar + light chrome. Material driven by tokens. */
+  .glass {
+    background: var(--glass-fill);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid var(--border);
+    box-shadow: var(--glass-shadow);
+  }
+
+  /* Translucent card surface - the default material for every card.
+     Fill, hairline border and depth shadow all come from theme tokens,
+     so light gets solid cards + soft neutral shadow while dark keeps its
+     translucent, deep-shadow material. */
+  .surface {
+    background: var(--surface-fill);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid var(--border);
+    box-shadow: var(--surface-shadow);
+  }
+
+  /* Just the top inner highlight - a lit leading edge (dark only). */
+  .edge-light {
+    box-shadow: inset 0 1px 0 0 var(--edge-highlight);
+  }
+
+  /* The single "key" element (primary button). Dark: glossy white key.
+     Light: near-black key with light text. Both driven by tokens. */
+  .key-light {
+    background-image: var(--key-bg);
+    color: var(--key-fg);
+    box-shadow: var(--key-shadow);
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+  }
+  .key-light:hover {
+    box-shadow: var(--key-shadow-hover);
+  }
+
+  /* Subtle grid background - lines held very low so it reads as texture,
+     never structure. Neutral in both themes. */
+  .bg-grid {
+    background-image: linear-gradient(
+        to right,
+        var(--grid-color) 1px,
+        transparent 1px
+      ),
+      linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+
+  /* Aurora - predominantly WHITE light pools. A central white bloom with
+     only a whisper of cool/warm tint at the flanks, so the stage reads as
+     illuminated rather than colored. Sits behind content at low opacity. */
+  .aurora {
+    background-image: radial-gradient(
+        45% 55% at 50% 6%,
+        var(--aurora-core),
+        transparent 68%
+      ),
+      radial-gradient(38% 48% at 16% 22%, var(--aurora-tint-1), transparent 72%),
+      radial-gradient(38% 48% at 85% 24%, var(--aurora-tint-2), transparent 72%),
+      radial-gradient(60% 45% at 50% 106%, var(--aurora-core-2), transparent 70%);
+  }
+
+  /* Top spotlight - a soft "screen light" from above the fold. */
+  .spotlight {
+    background-image: radial-gradient(
+      58% 42% at 50% -10%,
+      var(--spotlight-color),
+      transparent 68%
+    );
+  }
+
+  /* Soft bloom, e.g. behind a headline so the type looks backlit. */
+  .bloom {
+    background-image: radial-gradient(
+      50% 50% at 50% 50%,
+      var(--bloom-color),
+      transparent 70%
+    );
+  }
+
+  /* Hairline gradient border - a faint lit top-left edge, fading out.
+     Reads as a highlight catching light, not a colored outline. */
+  .gradient-border {
+    position: relative;
+    background: var(--card);
+  }
+  .gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--accent-cyan) 45%, transparent),
+      color-mix(in oklab, var(--accent-blue) 22%, transparent) 30%,
+      transparent 55%,
+      color-mix(in oklab, var(--accent-purple) 32%, transparent) 100%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Lit surface depth - neutral. A top edge-light, a hairline ring, and a
+     deep soft drop shadow. Reads as a panel catching light, not a halo. */
+  .glow {
+    box-shadow: var(--glow-shadow);
+  }
+
+  .glow-soft {
+    box-shadow: var(--glow-soft-shadow);
+  }
+
+  /* Accent bead traveling along an MCP-flow edge. Pair with an inline
+     `--len` (≈ path length) and optional `animation-delay` for stagger. */
+  .mcp-flow {
+    stroke-dasharray: 7 9999;
+    animation: mcp-bead 2.6s linear infinite;
+    filter: drop-shadow(0 0 4px color-mix(in oklab, var(--accent-blue) 70%, transparent));
+  }
+
+  /* Animated underline that grows from the left on hover. */
+  .link-underline {
+    position: relative;
+  }
+  .link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .link-underline:hover::after {
+    transform: scaleX(1);
+  }
+
+  /* Form input - glass field with an accent focus ring. */
+  .input {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    background: var(--field-bg);
+    padding: 0.65rem 0.85rem;
+    font-size: 0.9rem;
+    color: var(--foreground);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .input::placeholder {
+    color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+  }
+  .input:focus {
+    outline: none;
+    border-color: color-mix(in oklab, var(--accent-blue) 50%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-blue) 12%, transparent);
+  }
+
+  /* Light sweep - a soft specular highlight that glides across a surface
+     on hover. Used on primary buttons. Understated, not a shine gimmick. */
+  .sheen {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 25%,
+      rgba(255, 255, 255, 0.18) 48%,
+      rgba(255, 255, 255, 0.28) 50%,
+      rgba(255, 255, 255, 0.18) 52%,
+      transparent 75%
+    );
+    transform: translateX(-130%);
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .sheen:hover::after {
+    transform: translateX(130%);
+  }
+
+  /* Animated conic border - a slow-rotating gradient ring for feature
+     surfaces. Sits as a masked pseudo-element so it never fills. */
+  .animated-border {
+    position: relative;
+  }
+  .animated-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(
+      from var(--angle, 0deg),
+      transparent 0%,
+      color-mix(in oklab, var(--accent-cyan) 55%, transparent) 12%,
+      color-mix(in oklab, var(--accent-blue) 55%, transparent) 25%,
+      transparent 40%,
+      transparent 100%
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: border-spin 6s linear infinite;
+    pointer-events: none;
+  }
+}
+
+/* Registered property so the conic gradient angle can animate smoothly. */
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes border-spin {
+  to {
+    --angle: 360deg;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Keyframes                                                          */
+/* ------------------------------------------------------------------ */
+
+@keyframes aurora {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(4%, -3%, 0) scale(1.15);
+  }
+  100% {
+    transform: translate3d(-3%, 4%, 0) scale(1.05);
+  }
+}
+
+@keyframes blob {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, -40px) scale(1.1);
+  }
+  66% {
+    transform: translate(-25px, 25px) scale(0.95);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-reverse {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+/* Traveling "data bead" that runs along an MCP-flow edge. Each edge sets
+   its own --len (path length); a short dash slides from start to end. */
+@keyframes mcp-bead {
+  from {
+    stroke-dashoffset: var(--len, 120);
+  }
+  to {
+    stroke-dashoffset: calc(var(--len, 120) * -1);
+  }
+}
